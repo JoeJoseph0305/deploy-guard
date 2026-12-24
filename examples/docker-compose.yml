@@ -1,0 +1,24 @@
+# 示例 Compose 文件：镜像都固定了版本，没有 privileged / host 网络。
+# 用法：把本目录当作项目目录运行
+#   python -m deploy_guard --project examples --env-file .env.example \
+#       --require-env DATABASE_URL
+# 注意：.env.example 里是占位值，deploy-guard 会正确地报 BLOCK ——
+# 这正是它存在的意义：占位配置绝不能上生产。
+services:
+  web:
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:80"
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+    depends_on:
+      - db
+  db:
+    image: postgres:16.4
+    environment:
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+volumes:
+  db-data:
